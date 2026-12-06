@@ -77,7 +77,7 @@ const insightsModel = {
                 date: 'Shipped Work',
                 title: 'Enterprise & Public Portal Launches',
                 shortDesc: 'Snapshots celebrating completed corporate portals, media platforms, and high-availability web deployments.',
-                coverImage: '/assets/images/PanMyVisas.png',
+                coverImage: '/assets/images/webdev-corporate-portal.jpg',
                 lead: 'From travel advisory portals and B2B service platforms to national media websites, our teams build clean web interfaces engineered for real traffic.',
                 story: [
                     'Every launched platform undergoes cross-browser responsive verification, SSL hardening, and search-ready structure before production sign-off.',
@@ -102,7 +102,7 @@ const insightsModel = {
                 date: 'QA & Releases',
                 title: 'Mobile App Releases & Device Testing',
                 shortDesc: 'Native and cross-platform Android and iOS launches verified across real handsets and screen densities.',
-                coverImage: '/assets/images/project-vipparty-app.png',
+                coverImage: '/assets/images/srv-mobile-app.jpg',
                 lead: 'Our mobile engineering group builds smooth Android and iOS experiences paired with dedicated real-device compatibility checks.',
                 story: [
                     'From membership and field apps to campaign companion experiences, each build is verified across screen sizes, push alerts, and low-bandwidth scenarios.',
@@ -126,7 +126,7 @@ const insightsModel = {
                 date: 'Brand Builds',
                 title: 'D2C Storefronts & Retail Brand Launches',
                 shortDesc: 'Custom online stores crafted for fast product discovery, curated brand storytelling, and reliable checkouts.',
-                coverImage: '/assets/images/Resharugs.png',
+                coverImage: '/assets/images/srv-ecommerce-ux.jpg',
                 lead: 'We design conversion-focused digital storefronts that reflect each brand’s tactile craftsmanship while keeping navigation effortless on mobile.',
                 story: [
                     'Our retail builds combine clean attribute filtering, crisp photography frames, GST-ready billing, and automated order status workflows.',

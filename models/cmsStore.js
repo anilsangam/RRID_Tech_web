@@ -160,6 +160,92 @@ function invalidateCache() {
     cache = { data: {}, expiresAt: 0 };
 }
 
+const LEGACY_SERVICE_MOCKUPS = new Set([
+    '/assets/images/PanMyVisas.png',
+    '/assets/images/Business-Website.png',
+    '/assets/images/projects-devices-clean.png',
+    '/assets/images/Treeco.png',
+    '/assets/images/project-danamil-web.png',
+    '/assets/images/Resharugs.png',
+    '/assets/images/project-vipparty-app.png',
+    '/assets/images/project-vks-app.png',
+    '/assets/images/Studyfi.webp',
+    '/assets/images/Colorwhale.png',
+    '/assets/images/projects-hero-devices.png',
+    '/assets/images/project-ridtech.png',
+    '/assets/images/National-Media.png',
+    '/assets/images/user_devices.jpg',
+    '/assets/images/Selection-India.png',
+    '/assets/images/Evian-World.png',
+    '/assets/images/image-2.jpg',
+    '/assets/images/Sharp.webp',
+    '/assets/images/Freshofresh.webp',
+    '/assets/images/Egatus.webp',
+    '/assets/images/Coppercrafts.png',
+    '/assets/images/Nature.webp',
+    '/assets/images/VIAALUX.webp',
+    '/assets/images/Vijaya-Packaging.webp',
+    '/assets/images/project-vipparty.png',
+    '/assets/images/project-nishad.png',
+    '/assets/images/projects-hero-user.jpg'
+]);
+
+function upgradeLegacyServiceImages(merged, base) {
+    if (!merged || !Array.isArray(merged.categories) || !base || !Array.isArray(base.categories)) {
+        return merged;
+    }
+    const baseBySlug = {};
+    base.categories.forEach((cat) => {
+        (cat.items || []).forEach((item) => {
+            baseBySlug[item.slug] = item;
+        });
+    });
+
+    merged.categories.forEach((cat) => {
+        (cat.items || []).forEach((item) => {
+            const baseItem = baseBySlug[item.slug];
+            if (!baseItem) return;
+            if (!item.previewImage || LEGACY_SERVICE_MOCKUPS.has(item.previewImage)) {
+                item.previewImage = baseItem.previewImage;
+            }
+            if (Array.isArray(item.cards) && Array.isArray(baseItem.cards)) {
+                item.cards.forEach((card, idx) => {
+                    if (!card) return;
+                    if (!card.image || LEGACY_SERVICE_MOCKUPS.has(card.image)) {
+                        const match = baseItem.cards.find((bc) => bc.title === card.title) || baseItem.cards[idx];
+                        if (match && match.image) {
+                            card.image = match.image;
+                        }
+                    }
+                });
+            }
+        });
+    });
+    return merged;
+}
+
+function upgradeLegacyInsightsImages(merged, base) {
+    if (!merged || !base) return merged;
+    ['eventGallery', 'technologyBlog'].forEach((groupKey) => {
+        const mergedGroup = merged[groupKey];
+        const baseGroup = base[groupKey];
+        if (!mergedGroup || !Array.isArray(mergedGroup.items) || !baseGroup || !Array.isArray(baseGroup.items)) {
+            return;
+        }
+        mergedGroup.items.forEach((item, idx) => {
+            if (!item) return;
+            const curImg = item.coverImage || item.image || '';
+            if (!curImg || LEGACY_SERVICE_MOCKUPS.has(curImg)) {
+                const match = baseGroup.items.find((bi) => bi.slug === item.slug || bi.title === item.title) || baseGroup.items[idx];
+                if (match && match.coverImage) {
+                    item.coverImage = match.coverImage;
+                }
+            }
+        });
+    });
+    return merged;
+}
+
 async function getSection(key) {
     const defaults = getDefaultsMap();
     const base = defaults[key] || {};
@@ -167,7 +253,14 @@ async function getSection(key) {
     if (!overrides[key]) {
         return clone(base);
     }
-    return deepMerge(base, overrides[key]);
+    const merged = deepMerge(base, overrides[key]);
+    if (key === 'services') {
+        return upgradeLegacyServiceImages(merged, base);
+    }
+    if (key === 'insights') {
+        return upgradeLegacyInsightsImages(merged, base);
+    }
+    return merged;
 }
 
 function findItemBySlug(categories, slug, itemField) {
